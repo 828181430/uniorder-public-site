@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniOrder 校園周邊預購平台</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts Inter & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Custom scrollbar for clean UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #818cf8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-45 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilter()">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">UniOrder</h1>
+                    <p class="text-xs text-slate-400 font-medium">校園周邊預購平台</p>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="hidden md:flex flex-1 max-w-md mx-4 relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </span>
+                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="搜尋熱音社、系學會、紀念T恤、應援毛巾..." 
+                    class="w-full pl-10 pr-4 py-2.5 bg-slate-100/80 border border-transparent rounded-2xl text-sm focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all">
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleCartDrawer(true)" class="relative p-2.5 rounded-2xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 transition-colors flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span class="hidden sm:inline text-sm font-semibold">購物車</span>
+                    <span id="cartBadge" class="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm transition-transform scale-100">0</span>
+                </button>
+                <div class="h-8 w-[1px] bg-slate-200 hidden sm:block"></div>
+                <button onclick="openNotificationModal()" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 transition-colors hidden sm:flex">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Search Bar -->
+    <div class="md:hidden px-4 py-2 bg-white border-b border-slate-100">
+        <div class="relative w-full">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input type="text" id="mobileSearchInput" oninput="handleMobileSearch()" placeholder="搜尋社團周邊、活動好物..." 
+                class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent rounded-xl text-sm focus:outline-none focus:bg-white focus:border-indigo-500">
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+        
+        <!-- Hero Banner Carousel -->
+        <section class="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-violet-900 text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between">
+            <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#6366f1_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            <div class="relative z-10 max-w-xl space-y-4 text-center md:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-semibold backdrop-blur-md">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    全台校園預購季・火熱進行中
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">挺你所愛，社團周邊一站搞定</h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    免去繁瑣 Google 表單！從北部到離島，輕鬆預購全台大專院校社團的限定周邊，線上管理訂單更便利。
+                </p>
+                <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-3">
+                    <button onclick="filterByCategory('all')" class="px-5 py-2.5 rounded-xl bg-white text-indigo-900 font-bold text-sm shadow-md hover:bg-indigo-50 transition-all">
+                        瀏覽所有商品
+                    </button>
+                    <button onclick="openHowItWorksModal()" class="px-5 py-2.5 rounded-xl bg-indigo-700/50 hover:bg-indigo-700 text-white font-semibold text-sm border border-indigo-500/40 backdrop-blur-md transition-all">
+                        主辦方開團說明
+                    </button>
+                </div>
+            </div>
+            <div class="relative z-10 mt-6 md:mt-0 flex gap-4">
+                <div class="w-32 sm:w-40 h-44 sm:h-56 rounded-2xl overflow-hidden shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-300 border-2 border-white/20">
+                    <img src="https://placehold.co/400x500/4f46e5/ffffff?text=Band+Hoodie" alt="Hoodie" class="w-full h-full object-cover">
+                </div>
+                <div class="w-32 sm:w-40 h-44 sm:h-56 rounded-2xl overflow-hidden shadow-2xl transform -rotate-3 hover:rotate-0 transition-transform duration-300 border-2 border-white/20 translate-y-4">
+                    <img src="https://placehold.co/400x500/7c3aed/ffffff?text=Club+Tee" alt="Tee" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Filter Tabs -->
+        <section class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+            <button onclick="filterByCategory('all')" id="cat-all" class="category-btn px-4 py-2 rounded-2xl text-sm font-semibold whitespace-nowrap bg-indigo-600 text-white shadow-sm transition-all">
+                全部商品 (<span id="categoryCount-all">14</span>)
+            </button>
+            <button onclick="filterByCategory('apparel')" id="cat-apparel" class="category-btn px-4 py-2 rounded-2xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all">
+                服飾/帽T (<span id="categoryCount-apparel">5</span>)
+            </button>
+            <button onclick="filterByCategory('towel')" id="cat-towel" class="category-btn px-4 py-2 rounded-2xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all">
+                應援毛巾 (<span id="categoryCount-towel">2</span>)
+            </button>
+            <button onclick="filterByCategory('accessory')" id="cat-accessory" class="category-btn px-4 py-2 rounded-2xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all">
+                生活小物 (<span id="categoryCount-accessory">7</span>)
+            </button>
+        </section>
+
+        <!-- Product Search Filters -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm" aria-label="商品篩選條件">
+            <label class="text-xs font-semibold text-slate-600">
+                地區
+                <select id="regionFilter" onchange="renderProducts()" class="mt-1.5 w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-indigo-500">
+                    <option value="all">全台地區</option>
+                    <option value="北部">北部</option>
+                    <option value="中部">中部</option>
+                    <option value="南部">南部</option>
+                    <option value="東部">東部</option>
+                    <option value="離島">離島</option>
+                </select>
+            </label>
+            <label class="text-xs font-semibold text-slate-600">
+                社團種類
+                <select id="clubTypeFilter" onchange="renderProducts()" class="mt-1.5 w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-indigo-500">
+                    <option value="all">所有社團種類</option>
+                    <option value="音樂">音樂／表演</option>
+                    <option value="舞蹈">舞蹈</option>
+                    <option value="學術">學術／系學會</option>
+                    <option value="運動">運動</option>
+                    <option value="文化">文化／服務</option>
+                </select>
+            </label>
+            <label class="text-xs font-semibold text-slate-600">
+                販售範圍
+                <select id="scopeFilter" onchange="renderProducts()" class="mt-1.5 w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-indigo-500">
+                    <option value="all">所有範圍</option>
+                    <option value="校內">校內</option>
+                    <option value="跨校">跨校</option>
+                    <option value="全台">全台</option>
+                </select>
+            </label>
+        </section>
+
+        <!-- Product Grid -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-extrabold text-xl text-slate-900 flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-indigo-600"></i>
+                    精選預購項目
+                </h3>
+                <span id="productCount" class="text-xs text-slate-400 font-medium">顯示全部 14 項預購中商品</span>
+            </div>
+            
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Products will be dynamically populated by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Product Detail & Specification Modal -->
+    <div id="productModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-opacity">
+        <div id="modalContainer" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl transform scale-95 transition-transform duration-300">
+            <!-- Populated via JavaScript -->
+        </div>
+    </div>
+
+    <!-- Checkout Options Modal -->
+    <div id="checkoutModal" class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-extrabold text-xl text-slate-900">訪客結帳</h3>
+                    <p class="text-xs text-slate-500 mt-1">訂單只保存在這個瀏覽器，不會自動送到商家或 Google Sheets。</p>
+                </div>
+                <button onclick="closeCheckoutModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100" aria-label="關閉結帳視窗">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <label class="block text-sm font-semibold text-slate-700">
+                姓名
+                <input id="customerName" type="text" autocomplete="name" required maxlength="80" class="mt-2 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+            </label>
+            <label class="block text-sm font-semibold text-slate-700">
+                手機
+                <input id="customerPhone" type="tel" autocomplete="tel" inputmode="tel" pattern="09[0-9]{8}" placeholder="09xxxxxxxx" title="請輸入 09 開頭的 10 位手機號碼" required class="mt-2 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+            </label>
+            <label class="block text-sm font-semibold text-slate-700">
+                Email
+                <input id="customerEmail" type="email" autocomplete="email" required maxlength="254" class="mt-2 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+            </label>
+            <label class="block text-sm font-semibold text-slate-700">
+                取貨方式
+                <select id="shippingMethod" onchange="updateShippingDestinationLabel(); updateCheckoutSummary()" class="mt-2 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                    <option value="seven">7-ELEVEN 店到店（NT$ 60）</option>
+                    <option value="family">全家店到店（NT$ 60）</option>
+                    <option value="hilife">萊爾富店到店（NT$ 60）</option>
+                    <option value="home">店到家／宅配（NT$ 100）</option>
+                </select>
+            </label>
+            <label id="shippingDestinationLabel" for="shippingDestination" class="block text-sm font-semibold text-slate-700">
+                <span id="shippingDestinationLabelText">取貨門市名稱／地址</span>
+                <input id="shippingDestination" type="text" autocomplete="shipping street-address" required maxlength="200" class="mt-2 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+            </label>
+            <p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">目前尚未串接綠界、藍新等金流，不會線上收款。聯絡資料與訂單僅存在此瀏覽器，請勿在共用裝置使用。</p>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 text-sm">
+                <div class="flex justify-between text-slate-500"><span>商品小計</span><span id="checkoutSubtotal">NT$ 0</span></div>
+                <div class="flex justify-between text-slate-500"><span>運費</span><span id="checkoutShippingFee">NT$ 0</span></div>
+                <div class="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-2"><span>應付總金額</span><span id="checkoutTotal" class="text-indigo-600">NT$ 0</span></div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeCheckoutModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">返回購物車</button>
+                <button onclick="confirmCheckout()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl">建立本機訂單</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar Drawer -->
+    <div id="cartDrawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="toggleCartDrawer(false)"></div>
+        <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+            <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
+                <!-- Cart Header -->
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="shopping-cart" class="w-5 h-5 text-indigo-600"></i>
+                        <h3 class="font-bold text-lg text-slate-900">購物車清單</h3>
+                    </div>
+                    <button onclick="toggleCartDrawer(false)" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <!-- Cart Body Items -->
+                <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-4 divide-y divide-slate-100">
+                    <!-- Populated via JS -->
+                </div>
+                <!-- Cart Footer -->
+                <div class="p-6 border-t border-slate-100 bg-slate-50 space-y-4">
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between text-slate-500">
+                            <span>商品小計</span>
+                            <span id="cartSubtotal">NT$ 0</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>預估運費</span>
+                            <span id="cartShippingFee">NT$ 0</span>
+                        </div>
+                        <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
+                            <span>應付總金額</span>
+                            <span id="cartTotal" class="text-indigo-600 text-lg">NT$ 0</span>
+                        </div>
+                    </div>
+                    <button onclick="checkout()" id="checkoutBtn" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                        <span>前往結帳</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Modal -->
+    <div id="infoModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg text-slate-900">UniOrder 主辦方開團優勢</h3>
+                <button onclick="closeHowItWorksModal()" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600">
+                <div class="p-3 bg-indigo-50 rounded-2xl border border-indigo-100 flex gap-3">
+                    <div class="p-2 bg-indigo-600 text-white rounded-xl h-fit"><i data-lucide="check-circle" class="w-4 h-4"></i></div>
+                    <div>
+                        <strong class="text-indigo-900 block font-bold mb-0.5">金流串接（即將推出）</strong>
+                        <p class="text-xs">綠界、藍新尚未串接，目前不支援線上付款或自動入帳。</p>
+                    </div>
+                </div>
+                <div class="p-3 bg-indigo-50 rounded-2xl border border-indigo-100 flex gap-3">
+                    <div class="p-2 bg-indigo-600 text-white rounded-xl h-fit"><i data-lucide="bar-chart-2" class="w-4 h-4"></i></div>
+                    <div>
+                        <strong class="text-indigo-900 block font-bold mb-0.5">銷售儀表板（即將推出）</strong>
+                        <p class="text-xs">即時銷售統計與報表匯出尚未提供。</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="closeHowItWorksModal()" class="w-full py-3 bg-slate-900 text-white font-bold rounded-xl text-sm">了解了</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-100 py-8 text-center text-slate-400 text-xs">
+        <p>© 2026 UniOrder 校園周邊預購平台. All rights reserved.</p>
+        <p class="mt-1">專為全台各大專院校社團、系學會與獨立樂團打造的現代化預購系統。</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Mock Database for Products
+        const products = [
+            {
+                id: 1,
+                title: "台大熱音社 2026 年度成發紀念 T-shirt",
+                club: "國立臺灣大學熱門音樂社",
+                category: "apparel",
+                price: 480,
+                originalPrice: 580,
+                image: "https://placehold.co/600x600/4f46e5/ffffff?text=Band+Concert+Tee",
+                gallery: [
+                    "https://placehold.co/600x600/4f46e5/ffffff?text=Band+Concert+Tee",
+                    "https://placehold.co/600x600/6366f1/ffffff?text=Back+Design",
+                    "https://placehold.co/600x600/4338ca/ffffff?text=Size+Chart"
+                ],
+                targetCount: 150,
+                currentCount: 128,
+                endDate: "2027-05-20T23:59:59",
+                options: {
+                    sizes: ["S", "M", "L", "XL", "2XL"],
+                    colors: [
+                        { name: "太空黑", hex: "#1e293b" },
+                        { name: "極光白", hex: "#f8fafc" },
+                        { name: "靛藍色", hex: "#4f46e5" }
+                    ]
+                },
+                description: "採用 100% 精梳純棉重磅面料，透氣耐洗不變形。胸前與背後皆有熱音社 2026 年度成發限定主視覺圖騰，熱血青年必備單品！"
+            },
+            {
+                id: 2,
+                title: "政大企管系學會 迎新宿營專屬大學帽T",
+                club: "政治大學企業管理學系學會",
+                category: "apparel",
+                price: 780,
+                originalPrice: 880,
+                image: "https://placehold.co/600x600/7c3aed/ffffff?text=NCCU+Hoodie",
+                gallery: [
+                    "https://placehold.co/600x600/7c3aed/ffffff?text=NCCU+Hoodie",
+                    "https://placehold.co/600x600/8b5cf6/ffffff?text=Hoodie+Detail"
+                ],
+                targetCount: 200,
+                currentCount: 185,
+                endDate: "2027-04-30T23:59:59",
+                options: {
+                    sizes: ["S", "M", "L", "XL"],
+                    colors: [
+                        { name: "燕麥灰", hex: "#e2e8f0" },
+                        { name: "霧霾藍", hex: "#93c5fd" },
+                        { name: "經典黑", hex: "#0f172a" }
+                    ]
+                },
+                description: "加絨保暖材質，內裏柔軟親膚。袖口精緻電繡系徽，寒冬校園走跳、晚自習必備保暖神器。"
+            },
+            {
+                id: 3,
+                title: "獨立樂團『落日飛車風』雙面刺繡應援毛巾",
+                club: "校園獨立音樂聯合陣線",
+                category: "towel",
+                price: 350,
+                originalPrice: 420,
+                image: "https://placehold.co/600x600/ea580c/ffffff?text=Indie+Towel",
+                gallery: [
+                    "https://placehold.co/600x600/ea580c/ffffff?text=Indie+Towel",
+                    "https://placehold.co/600x600/c2410c/ffffff?text=Towel+Texture"
+                ],
+                targetCount: 100,
+                currentCount: 92,
+                endDate: "2027-05-10T23:59:59",
+                options: {
+                    sizes: ["標準款 (110x20cm)"],
+                    colors: [
+                        { name: "落日橘", hex: "#f97316" },
+                        { name: "迷幻紫", hex: "#a855f7" }
+                    ]
+                },
+                description: "高吸水雙面緹花織法，現場 Live 甩毛巾、台下應援絕對是全場焦點！"
+            },
+            {
+                id: 4,
+                title: "台大熱舞社 18th 成發限定壓克力鑰匙圈",
+                club: "國立臺灣大學熱舞社",
+                category: "accessory",
+                price: 150,
+                originalPrice: 180,
+                image: "https://placehold.co/600x600/db2777/ffffff?text=Dance+Keychain",
+                gallery: [
+                    "https://placehold.co/600x600/db2777/ffffff?text=Dance+Keychain"
+                ],
+                targetCount: 80,
+                currentCount: 45,
+                endDate: "2027-06-01T23:59:59",
+                options: {
+                    sizes: ["單一款式"],
+                    colors: [
+                        { name: "雷射幻彩雙面", hex: "#f472b6" }
+                    ]
+                },
+                description: "高透光雙面夾層壓克力，搭配獨特雷射炫彩星星扣環，掛在書包上超吸睛。"
+            },
+            {
+                id: 5,
+                title: "清大資工系學會 程式魂紀念帆布袋",
+                club: "國立清華大學資訊工程學系",
+                category: "accessory",
+                price: 290,
+                originalPrice: 350,
+                image: "https://placehold.co/600x600/0d9488/ffffff?text=CS+Canvas+Bag",
+                gallery: [
+                    "https://placehold.co/600x600/0d9488/ffffff?text=CS+Canvas+Bag"
+                ],
+                targetCount: 120,
+                currentCount: 110,
+                endDate: "2027-05-15T23:59:59",
+                options: {
+                    sizes: ["大容量側背帆布袋"],
+                    colors: [
+                        { name: "原色棉胚布", hex: "#fef3c7" },
+                        { name: "極簡墨黑", hex: "#18181b" }
+                    ]
+                },
+                description: "加厚 16 安純棉帆布，內含拉鍊暗袋，輕鬆放入 15 吋筆電與原文書。"
+            },
+            {
+                id: 6,
+                title: "成大吉他社春季聯合迎新防水貼紙包",
+                club: "國立成功大學吉他社",
+                category: "accessory",
+                price: 100,
+                originalPrice: 130,
+                image: "https://placehold.co/600x600/ca8a04/ffffff?text=Guitar+Stickers",
+                gallery: [
+                    "https://placehold.co/600x600/ca8a04/ffffff?text=Guitar+Stickers"
+                ],
+                targetCount: 300,
+                currentCount: 240,
+                endDate: "2027-05-05T23:59:59",
+                options: {
+                    sizes: ["10入防水霧膜貼紙組"],
+                    colors: [
+                        { name: "綜合彩印包", hex: "#facc15" }
+                    ]
+                },
+                description: "高黏性 PVC 防水霧膜材質，貼筆電、安全帽、吉他琴盒完全不殘膠！"
+            },
+            {
+                id: 7,
+                title: "輔大熱音社春季成發樂團短 T",
+                club: "輔仁大學熱門音樂社",
+                category: "apparel",
+                price: 520,
+                originalPrice: 620,
+                image: "https://placehold.co/600x600/2563eb/ffffff?text=FJU+Band+Tee",
+                gallery: ["https://placehold.co/600x600/2563eb/ffffff?text=FJU+Band+Tee"],
+                targetCount: 120,
+                currentCount: 76,
+                endDate: "2027-06-20T23:59:59",
+                options: { sizes: ["S", "M", "L", "XL"], colors: [{ name: "樂團黑", hex: "#111827" }, { name: "奶油白", hex: "#fef3c7" }] },
+                description: "以春季成發主視覺設計的純棉短 T，日常穿搭與演出應援都合適。"
+            },
+            {
+                id: 8,
+                title: "東吳登山社戶外機能排汗衣",
+                club: "東吳大學登山社",
+                category: "apparel",
+                price: 650,
+                originalPrice: 750,
+                image: "https://placehold.co/600x600/15803d/ffffff?text=Hiking+Shirt",
+                gallery: ["https://placehold.co/600x600/15803d/ffffff?text=Hiking+Shirt"],
+                targetCount: 100,
+                currentCount: 63,
+                endDate: "2027-07-10T23:59:59",
+                options: { sizes: ["S", "M", "L", "XL", "2XL"], colors: [{ name: "森林綠", hex: "#166534" }, { name: "山稜灰", hex: "#9ca3af" }] },
+                description: "輕量快乾機能布料，適合登山健行、戶外活動與日常運動。"
+            },
+            {
+                id: 9,
+                title: "中興攝影社底片風格帆布袋",
+                club: "國立中興大學攝影社",
+                category: "accessory",
+                price: 320,
+                originalPrice: 390,
+                image: "https://placehold.co/600x600/92400e/ffffff?text=Photo+Canvas+Bag",
+                gallery: ["https://placehold.co/600x600/92400e/ffffff?text=Photo+Canvas+Bag"],
+                targetCount: 90,
+                currentCount: 51,
+                endDate: "2027-06-15T23:59:59",
+                options: { sizes: ["單一尺寸"], colors: [{ name: "奶茶棕", hex: "#a16207" }, { name: "底片黑", hex: "#27272a" }] },
+                description: "以底片格與相機為靈感的社團限定圖樣，厚磅帆布可收納相機與日常用品。"
+            },
+            {
+                id: 10,
+                title: "逢甲動漫社角色收藏壓克力立牌",
+                club: "逢甲大學動漫研究社",
+                category: "accessory",
+                price: 220,
+                originalPrice: 280,
+                image: "https://placehold.co/600x600/be123c/ffffff?text=Anime+Acrylic+Stand",
+                gallery: ["https://placehold.co/600x600/be123c/ffffff?text=Anime+Acrylic+Stand"],
+                targetCount: 150,
+                currentCount: 98,
+                endDate: "2027-07-01T23:59:59",
+                options: { sizes: ["約 12 公分"], colors: [{ name: "透明彩印", hex: "#fb7185" }] },
+                description: "社團原創角色雙面彩印立牌，附底座，適合擺放於書桌或收藏櫃。"
+            },
+            {
+                id: 11,
+                title: "中山海洋社夏日應援速乾毛巾",
+                club: "國立中山大學海洋保育社",
+                category: "towel",
+                price: 280,
+                originalPrice: 350,
+                image: "https://placehold.co/600x600/0891b2/ffffff?text=Ocean+Towel",
+                gallery: ["https://placehold.co/600x600/0891b2/ffffff?text=Ocean+Towel"],
+                targetCount: 110,
+                currentCount: 87,
+                endDate: "2027-06-30T23:59:59",
+                options: { sizes: ["標準款 (100x30cm)"], colors: [{ name: "海洋藍", hex: "#0284c7" }, { name: "珊瑚橘", hex: "#fb923c" }] },
+                description: "輕薄快乾材質搭配海洋保育圖樣，適合運動、海邊活動與日常使用。"
+            },
+            {
+                id: 12,
+                title: "高醫籃球社校隊風格球衣",
+                club: "高雄醫學大學籃球社",
+                category: "apparel",
+                price: 720,
+                originalPrice: 820,
+                image: "https://placehold.co/600x600/7e22ce/ffffff?text=KMU+Basketball",
+                gallery: ["https://placehold.co/600x600/7e22ce/ffffff?text=KMU+Basketball"],
+                targetCount: 80,
+                currentCount: 58,
+                endDate: "2027-07-15T23:59:59",
+                options: { sizes: ["S", "M", "L", "XL", "2XL"], colors: [{ name: "主場紫", hex: "#7e22ce" }, { name: "客場白", hex: "#f8fafc" }] },
+                description: "透氣網眼布與經典背號設計，球場練習、系際盃與日常穿著皆適用。"
+            },
+            {
+                id: 13,
+                title: "東華原民文化社織紋杯套",
+                club: "國立東華大學原住民族文化社",
+                category: "accessory",
+                price: 180,
+                originalPrice: 230,
+                image: "https://placehold.co/600x600/b45309/ffffff?text=Culture+Cup+Sleeve",
+                gallery: ["https://placehold.co/600x600/b45309/ffffff?text=Culture+Cup+Sleeve"],
+                targetCount: 100,
+                currentCount: 72,
+                endDate: "2027-06-25T23:59:59",
+                options: { sizes: ["適用一般隨行杯"], colors: [{ name: "大地紅", hex: "#b45309" }, { name: "山林綠", hex: "#166534" }] },
+                description: "以大地色系與幾何織紋為設計靈感，附提把，方便攜帶隨行杯。"
+            },
+            {
+                id: 14,
+                title: "金門大學觀光社離島風景明信片組",
+                club: "國立金門大學觀光與休閒遊憩學系學會",
+                category: "accessory",
+                price: 120,
+                originalPrice: 160,
+                image: "https://placehold.co/600x600/0f766e/ffffff?text=Kinmen+Postcards",
+                gallery: ["https://placehold.co/600x600/0f766e/ffffff?text=Kinmen+Postcards"],
+                targetCount: 200,
+                currentCount: 134,
+                endDate: "2027-07-20T23:59:59",
+                options: { sizes: ["6 張一組"], colors: [{ name: "金門風景組", hex: "#14b8a6" }] },
+                description: "收錄聚落、海岸與閩式建築風景的原創明信片，適合收藏或寄送分享。"
+            }
+        ];
+
+        const productFacets = {
+            1: { school: "國立臺灣大學", region: "北部", clubType: "音樂", scope: "校內" },
+            2: { school: "國立政治大學", region: "北部", clubType: "學術", scope: "校內" },
+            3: { school: "跨校社團", region: "北部", clubType: "音樂", scope: "全台" },
+            4: { school: "國立臺灣大學", region: "北部", clubType: "舞蹈", scope: "跨校" },
+            5: { school: "國立清華大學", region: "北部", clubType: "學術", scope: "校內" },
+            6: { school: "國立成功大學", region: "南部", clubType: "音樂", scope: "校內" },
+            7: { school: "輔仁大學", region: "北部", clubType: "音樂", scope: "校內" },
+            8: { school: "東吳大學", region: "北部", clubType: "運動", scope: "跨校" },
+            9: { school: "國立中興大學", region: "中部", clubType: "文化", scope: "校內" },
+            10: { school: "逢甲大學", region: "中部", clubType: "文化", scope: "全台" },
+            11: { school: "國立中山大學", region: "南部", clubType: "文化", scope: "跨校" },
+            12: { school: "高雄醫學大學", region: "南部", clubType: "運動", scope: "校內" },
+            13: { school: "國立東華大學", region: "東部", clubType: "文化", scope: "全台" },
+            14: { school: "國立金門大學", region: "離島", clubType: "學術", scope: "全台" }
+        };
+        products.forEach(product => Object.assign(product, productFacets[product.id]));
+
+        const CART_STORAGE_KEY = 'uniOrderCart';
+        const ORDERS_STORAGE_KEY = 'uniOrderOrders';
+
+        function loadStoredCart() {
+            try {
+                const storedCart = localStorage.getItem(CART_STORAGE_KEY);
+                if (!storedCart) return [];
+                const parsedCart = JSON.parse(storedCart);
+                if (!Array.isArray(parsedCart) || parsedCart.some(item =>
+                    !item || typeof item.cartId !== 'string' ||
+                    !Number.isInteger(item.quantity) || item.quantity < 1 ||
+                    !Number.isFinite(item.price) || item.price < 0
+                )) {
+                    throw new Error('購物車資料格式無效');
+                }
+                return parsedCart;
+            } catch (error) {
+                console.error('無法讀取已保存的購物車：', error);
+                alert('無法讀取已保存的購物車資料，請檢查瀏覽器儲存空間。');
+                return [];
+            }
+        }
+
+        function persistCart() {
+            try {
+                localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+                return true;
+            } catch (error) {
+                console.error('無法保存購物車：', error);
+                alert('無法保存購物車到此瀏覽器，請檢查瀏覽器儲存空間設定。');
+                return false;
+            }
+        }
+
+        // State variables
+        let cart = loadStoredCart();
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let activeProduct = null;
+        let selectedColorIndex = 0;
+        let selectedSizeIndex = 0;
+        let selectedQuantity = 1;
+        let shippingMethod = 'seven';
+
+        // Initialize Lucide icons on load
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateCategoryCounts();
+            renderProducts();
+            updateCartBadge();
+        });
+
+        // Filter & Search Functions
+        function filterByCategory(category) {
+            currentFilter = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.className = "category-btn px-4 py-2 rounded-2xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all";
+            });
+            const activeBtn = document.getElementById(`cat-${category}`);
+            if (activeBtn) {
+                activeBtn.className = "category-btn px-4 py-2 rounded-2xl text-sm font-semibold whitespace-nowrap bg-indigo-600 text-white shadow-sm transition-all";
+            }
+            renderProducts();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            renderProducts();
+        }
+
+        function handleMobileSearch() {
+            searchQuery = document.getElementById('mobileSearchInput').value.trim().toLowerCase();
+            renderProducts();
+        }
+
+        function resetFilter() {
+            currentFilter = 'all';
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('mobileSearchInput').value = '';
+            document.getElementById('regionFilter').value = 'all';
+            document.getElementById('clubTypeFilter').value = 'all';
+            document.getElementById('scopeFilter').value = 'all';
+            filterByCategory('all');
+        }
+
+        function updateCategoryCounts() {
+            document.getElementById('categoryCount-all').innerText = products.length;
+            ['apparel', 'towel', 'accessory'].forEach(category => {
+                const count = products.filter(product => product.category === category).length;
+                document.getElementById(`categoryCount-${category}`).innerText = count;
+            });
+        }
+
+        // Render Products Grid
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const countLabel = document.getElementById('productCount');
+            const region = document.getElementById('regionFilter').value;
+            const clubType = document.getElementById('clubTypeFilter').value;
+            const scope = document.getElementById('scopeFilter').value;
+            
+            const filtered = products.filter(p => {
+                const matchesCategory = currentFilter === 'all' || p.category === currentFilter;
+                const searchableText = `${p.title} ${p.club} ${p.school}`.toLowerCase();
+                const matchesSearch = searchableText.includes(searchQuery);
+                const matchesRegion = region === 'all' || p.region === region;
+                const matchesClubType = clubType === 'all' || p.clubType === clubType;
+                const matchesScope = scope === 'all' || p.scope === scope;
+                return matchesCategory && matchesSearch && matchesRegion && matchesClubType && matchesScope;
+            });
+
+            countLabel.innerText = `顯示符合條件的 ${filtered.length} 項預購商品`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center space-y-3">
+                        <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-slate-400">
+                            <i data-lucide="search-x" class="w-8 h-8"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-700 text-base">找不到相關周邊商品</h4>
+                        <p class="text-xs text-slate-400">請嘗試更換關鍵字或切換其他分類標籤</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(product => {
+                const progressPercent = Math.min(Math.round((product.currentCount / product.targetCount) * 100), 100);
+                
+                // Calculate countdown
+                const end = new Date(product.endDate).getTime();
+                const now = new Date().getTime();
+                const distance = end - now;
+                const daysLeft = Math.max(Math.floor(distance / (1000 * 60 * 60 * 24)), 0);
+
+                return `
+                    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group">
+                        <!-- Card Header Image -->
+                        <div class="relative aspect-square overflow-hidden bg-slate-100 cursor-pointer" onclick="openProductModal(${product.id})">
+                            <img src="${product.image}" alt="${product.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-3 left-3 bg-slate-900/70 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                                <i data-lucide="clock" class="w-3 h-3 text-amber-400"></i>
+                                剩餘 ${daysLeft} 天
+                            </div>
+                            <div class="absolute top-3 right-3 bg-indigo-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
+                                預購中
+                            </div>
+                        </div>
+                        
+                        <!-- Card Body -->
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <span class="text-xs font-semibold text-indigo-600 tracking-wide">${product.club}</span>
+                                <p class="text-[11px] text-slate-400">${product.school}・${product.region}・${product.clubType}・${product.scope}</p>
+                                <h4 onclick="openProductModal(${product.id})" class="font-bold text-slate-900 text-base leading-snug hover:text-indigo-600 cursor-pointer transition-colors line-clamp-2">${product.title}</h4>
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span class="text-slate-500">已預購 ${product.currentCount} / 目標 ${product.targetCount} 件</span>
+                                    <span class="text-indigo-600">${progressPercent}%</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full" style="width: ${progressPercent}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Price and Quick Buy -->
+                            <div class="flex items-center justify-between pt-2">
+                                <div>
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-lg font-black text-slate-900">NT$ ${product.price}</span>
+                                        <span class="text-xs text-slate-400 line-through">NT$ ${product.originalPrice}</span>
+                                    </div>
+                                </div>
+                                <button onclick="openProductModal(${product.id})" class="px-4 py-2.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white font-bold text-xs rounded-2xl transition-all flex items-center gap-1.5">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    選擇規格
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            lucide.createIcons();
+        }
+
+        // Product Detail Modal Control
+        function openProductModal(productId) {
+            activeProduct = products.find(p => p.id === productId);
+            if (!activeProduct) return;
+
+            selectedColorIndex = 0;
+            selectedSizeIndex = 0;
+            selectedQuantity = 1;
+
+            updateModalContent();
+            
+            const modal = document.getElementById('productModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                document.getElementById('modalContainer').classList.remove('scale-95');
+                document.getElementById('modalContainer').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            document.getElementById('modalContainer').classList.remove('scale-100');
+            document.getElementById('modalContainer').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        function updateModalContent() {
+            const container = document.getElementById('modalContainer');
+            const p = activeProduct;
+            
+            container.innerHTML = `
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Modal Header -->
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-600 px-3 py-1 bg-indigo-50 rounded-full">${p.club}</span>
+                            <h3 class="font-extrabold text-xl text-slate-900 mt-2">${p.title}</h3>
+                            <p class="text-xs text-slate-500 mt-2">${p.school}・${p.region}・${p.clubType}・${p.scope}販售</p>
+                        </div>
+                        <button onclick="closeProductModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Main Modal Body Layout -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Image Gallery -->
+                        <div class="space-y-3">
+                            <div class="aspect-square rounded-2xl overflow-hidden bg-slate-100 border border-slate-100 shadow-inner">
+                                <img id="mainPreviewImg" src="${p.gallery[0]}" alt="${p.title}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex gap-2 overflow-x-auto pb-1">
+                                ${p.gallery.map((img, idx) => `
+                                    <button onclick="document.getElementById('mainPreviewImg').src='${img}'" class="w-16 h-16 rounded-xl overflow-hidden border-2 border-transparent hover:border-indigo-600 focus:border-indigo-600 flex-shrink-0">
+                                        <img src="${img}" class="w-full h-full object-cover">
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Options & Details -->
+                        <div class="space-y-5">
+                            <div>
+                                <div class="text-2xl font-black text-indigo-600">NT$ ${p.price}</div>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">${p.description}</p>
+                            </div>
+
+                            <!-- Color Selection -->
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-slate-700 block">選擇款式/顏色：<span id="selectedColorName" class="text-indigo-600">${p.options.colors[selectedColorIndex].name}</span></label>
+                                <div class="flex flex-wrap gap-2">
+                                    ${p.options.colors.map((c, idx) => `
+                                        <button onclick="selectColor(${idx})" class="px-3 py-2 rounded-xl text-xs font-bold border ${selectedColorIndex === idx ? 'border-indigo-600 bg-indigo-50 text-indigo-600' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'} transition-all flex items-center gap-2">
+                                            <span class="w-3 h-3 rounded-full border border-slate-300" style="background-color: ${c.hex}"></span>
+                                            ${c.name}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Size Selection -->
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-slate-700 block">選擇尺寸/規格：</label>
+                                <div class="flex flex-wrap gap-2">
+                                    ${p.options.sizes.map((s, idx) => `
+                                        <button onclick="selectSize(${idx})" class="px-4 py-2 rounded-xl text-xs font-bold border ${selectedSizeIndex === idx ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'} transition-all">
+                                            ${s}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Quantity Selector -->
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-slate-700 block">購買數量：</label>
+                                <div class="flex items-center gap-3">
+                                    <div class="flex items-center border border-slate-200 rounded-xl bg-slate-50 overflow-hidden">
+                                        <button onclick="adjustQuantity(-1)" class="px-3 py-2 text-slate-600 hover:bg-slate-200 transition-colors font-bold">-</button>
+                                        <span id="quantityDisplay" class="w-12 text-center text-sm font-bold">${selectedQuantity}</span>
+                                        <button onclick="adjustQuantity(1)" class="px-3 py-2 text-slate-600 hover:bg-slate-200 transition-colors font-bold">+</button>
+                                    </div>
+                                    <span class="text-xs text-slate-400">預購商品總計限購 10 件</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer Buttons -->
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <div class="text-xs text-slate-500">
+                            小計: <strong id="modalTotalPrice" class="text-lg text-indigo-600 font-bold">NT$ ${p.price * selectedQuantity}</strong>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="addToCartFromModal()" class="px-6 py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-bold rounded-2xl text-sm transition-all flex items-center gap-2">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                加入購物車
+                            </button>
+                            <button onclick="buyNow()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl text-sm shadow-lg shadow-indigo-200 transition-all">
+                                立即結帳
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function selectColor(idx) {
+            selectedColorIndex = idx;
+            updateModalContent();
+        }
+
+        function selectSize(idx) {
+            selectedSizeIndex = idx;
+            updateModalContent();
+        }
+
+        function adjustQuantity(delta) {
+            selectedQuantity = Math.max(1, Math.min(10, selectedQuantity + delta));
+            document.getElementById('quantityDisplay').innerText = selectedQuantity;
+            document.getElementById('modalTotalPrice').innerText = `NT$ ${activeProduct.price * selectedQuantity}`;
+        }
+
+        // Shopping Cart Functions
+        function addToCartFromModal() {
+            if (!activeProduct) return;
+            
+            const item = {
+                cartId: `${activeProduct.id}-${activeProduct.options.colors[selectedColorIndex].name}-${activeProduct.options.sizes[selectedSizeIndex]}`,
+                productId: activeProduct.id,
+                title: activeProduct.title,
+                club: activeProduct.club,
+                image: activeProduct.image,
+                price: activeProduct.price,
+                color: activeProduct.options.colors[selectedColorIndex].name,
+                size: activeProduct.options.sizes[selectedSizeIndex],
+                quantity: selectedQuantity
+            };
+
+            const existingIndex = cart.findIndex(c => c.cartId === item.cartId);
+            if (existingIndex > -1) {
+                cart[existingIndex].quantity += selectedQuantity;
+            } else {
+                cart.push(item);
+            }
+
+            persistCart();
+            updateCartBadge();
+            closeProductModal();
+            toggleCartDrawer(true);
+        }
+
+        function buyNow() {
+            addToCartFromModal();
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cartBadge');
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.innerText = totalCount;
+            if (totalCount > 0) {
+                badge.classList.add('scale-110');
+                setTimeout(() => badge.classList.remove('scale-110'), 200);
+            }
+        }
+
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cartDrawer');
+            if (open) {
+                renderCartItems();
+                drawer.classList.remove('hidden');
+            } else {
+                drawer.classList.add('hidden');
+            }
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cartItemsContainer');
+            const subtotalEl = document.getElementById('cartSubtotal');
+            const totalEl = document.getElementById('cartTotal');
+            const shippingFee = getShippingFee(shippingMethod);
+            document.getElementById('cartShippingFee').innerText = `NT$ ${shippingFee}`;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="py-16 text-center space-y-3">
+                        <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-slate-400">
+                            <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-700 text-base">購物車是空的</h4>
+                        <p class="text-xs text-slate-400">快去選購喜歡的社團限量周邊吧！</p>
+                    </div>
+                `;
+                subtotalEl.innerText = `NT$ 0`;
+                totalEl.innerText = 'NT$ 0';
+                document.getElementById('cartShippingFee').innerText = 'NT$ 0';
+                lucide.createIcons();
+                return;
+            }
+
+            let subtotal = 0;
+            container.innerHTML = cart.map((item, idx) => {
+                subtotal += item.price * item.quantity;
+                return `
+                    <div class="flex gap-4 py-4 first:pt-0 last:pb-0">
+                        <img src="${item.image}" class="w-20 h-20 rounded-2xl object-cover bg-slate-100 border border-slate-100 flex-shrink-0">
+                        <div class="flex-1 space-y-1">
+                            <span class="text-[11px] font-bold text-indigo-600">${item.club}</span>
+                            <h5 class="font-bold text-slate-900 text-sm line-clamp-1">${item.title}</h5>
+                            <p class="text-xs text-slate-400">規格：${item.color} / ${item.size}</p>
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="font-bold text-slate-900 text-sm">NT$ ${item.price} × ${item.quantity}</span>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="updateCartQty('${item.cartId}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center">-</button>
+                                    <span class="text-xs font-bold">${item.quantity}</span>
+                                    <button onclick="updateCartQty('${item.cartId}', 1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center">+</button>
+                                    <button onclick="removeFromCart('${item.cartId}')" class="text-slate-400 hover:text-rose-500 p-1 ml-2"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            subtotalEl.innerText = `NT$ ${subtotal}`;
+            totalEl.innerText = `NT$ ${subtotal + shippingFee}`;
+            lucide.createIcons();
+        }
+
+        function updateCartQty(cartId, delta) {
+            const item = cart.find(c => c.cartId === cartId);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(cartId);
+                } else {
+                    persistCart();
+                    renderCartItems();
+                    updateCartBadge();
+                }
+            }
+        }
+
+        function removeFromCart(cartId) {
+            cart = cart.filter(c => c.cartId !== cartId);
+            persistCart();
+            renderCartItems();
+            updateCartBadge();
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            document.getElementById('shippingMethod').value = shippingMethod;
+            updateShippingDestinationLabel();
+            updateCheckoutSummary();
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function getShippingFee(method) {
+            return method === 'home' ? 100 : 60;
+        }
+
+        function updateShippingDestinationLabel() {
+            const isHomeDelivery = document.getElementById('shippingMethod').value === 'home';
+            const label = document.getElementById('shippingDestinationLabelText');
+            const input = document.getElementById('shippingDestination');
+            label.textContent = isHomeDelivery ? '收件地址' : '取貨門市名稱／地址';
+            input.autocomplete = isHomeDelivery ? 'shipping street-address' : 'off';
+            input.placeholder = isHomeDelivery ? '請填寫完整收件地址' : '請填寫取貨門市名稱或地址';
+        }
+
+        function updateCheckoutSummary() {
+            shippingMethod = document.getElementById('shippingMethod').value;
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const shippingFee = cart.length > 0 ? getShippingFee(shippingMethod) : 0;
+            document.getElementById('checkoutSubtotal').innerText = `NT$ ${subtotal}`;
+            document.getElementById('checkoutShippingFee').innerText = `NT$ ${shippingFee}`;
+            document.getElementById('checkoutTotal').innerText = `NT$ ${subtotal + shippingFee}`;
+            document.getElementById('cartShippingFee').innerText = `NT$ ${shippingFee}`;
+            document.getElementById('cartTotal').innerText = `NT$ ${subtotal + shippingFee}`;
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmCheckout() {
+            if (cart.length === 0) return;
+            const formFields = ['customerName', 'customerPhone', 'customerEmail', 'shippingDestination'];
+            for (const id of formFields) {
+                if (!document.getElementById(id).reportValidity()) return;
+            }
+            for (const id of ['customerName', 'shippingDestination']) {
+                const field = document.getElementById(id);
+                if (!field.value.trim()) {
+                    field.setCustomValidity(id === 'customerName' ? '請輸入姓名。' : '請輸入取貨門市或收件地址。');
+                    field.reportValidity();
+                    field.setCustomValidity('');
+                    return;
+                }
+            }
+
+            const shippingLabels = {
+                seven: '7-ELEVEN 店到店',
+                family: '全家店到店',
+                hilife: '萊爾富店到店',
+                home: '店到家／宅配'
+            };
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const shippingFee = getShippingFee(shippingMethod);
+            const order = {
+                orderId: `UO-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+                createdAt: new Date().toISOString(),
+                customer: {
+                    name: document.getElementById('customerName').value.trim(),
+                    phone: document.getElementById('customerPhone').value.trim(),
+                    email: document.getElementById('customerEmail').value.trim()
+                },
+                shippingMethod,
+                shippingLabel: shippingLabels[shippingMethod],
+                shippingDestination: document.getElementById('shippingDestination').value.trim(),
+                items: cart.map(item => ({ ...item })),
+                subtotal,
+                shippingFee,
+                total: subtotal + shippingFee,
+                status: '待聯絡（未收款）'
+            };
+
+            try {
+                const storedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
+                const orders = storedOrders ? JSON.parse(storedOrders) : [];
+                if (!Array.isArray(orders)) throw new Error('訂單資料格式無效');
+                orders.push(order);
+                localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+            } catch (error) {
+                console.error('無法保存訂單：', error);
+                alert('訂單無法保存到此瀏覽器，購物車未清空。請檢查瀏覽器儲存空間後重試。');
+                return;
+            }
+
+            closeCheckoutModal();
+            cart = [];
+            persistCart();
+            updateCartBadge();
+            toggleCartDrawer(false);
+            renderCartItems();
+            alert(`訂單 ${order.orderId} 已保存至此瀏覽器。\n總金額：NT$ ${order.total}\n目前尚未送至商家或 Google Sheets，亦未收款。`);
+        }
+
+        function openHowItWorksModal() {
+            document.getElementById('infoModal').classList.remove('hidden');
+            document.getElementById('infoModal').classList.add('flex');
+        }
+
+        function closeHowItWorksModal() {
+            document.getElementById('infoModal').classList.add('hidden');
+            document.getElementById('infoModal').classList.remove('flex');
+        }
+
+        function openNotificationModal() {
+            alert("目前尚無新系統通知。社團開團審核與出貨進度將在此推播！");
+        }
+    </script>
+</body>
+</html>
